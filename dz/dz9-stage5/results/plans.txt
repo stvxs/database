@@ -1,0 +1,118 @@
+Этапы объекта
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=4.27..4.28 rows=3 width=129) (actual time=0.310..0.313 rows=3.00 loops=1)
+   Sort Key: s.id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3 read=3 dirtied=1
+   ->  Hash Right Join  (cost=3.96..4.25 rows=3 width=129) (actual time=0.267..0.277 rows=3.00 loops=1)
+         Hash Cond: (actual_cost.stage_id = s.id)
+         Buffers: shared read=3 dirtied=1
+         ->  HashAggregate  (cost=1.24..1.36 rows=10 width=36) (actual time=0.054..0.057 rows=10.00 loops=1)
+               Group Key: actual_cost.stage_id
+               Batches: 1  Memory Usage: 32kB
+               Buffers: shared read=1 dirtied=1
+               ->  Seq Scan on actual_cost  (cost=0.00..1.16 rows=16 width=8) (actual time=0.044..0.045 rows=16.00 loops=1)
+                     Buffers: shared read=1 dirtied=1
+         ->  Hash  (cost=2.68..2.68 rows=3 width=65) (actual time=0.196..0.198 rows=3.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared read=2
+               ->  Hash Right Join  (cost=2.40..2.68 rows=3 width=65) (actual time=0.180..0.190 rows=3.00 loops=1)
+                     Hash Cond: (estimate_item.stage_id = s.id)
+                     Buffers: shared read=2
+                     ->  HashAggregate  (cost=1.19..1.33 rows=11 width=36) (actual time=0.070..0.076 rows=11.00 loops=1)
+                           Group Key: estimate_item.stage_id
+                           Batches: 1  Memory Usage: 32kB
+                           Buffers: shared read=1
+                           ->  Seq Scan on estimate_item  (cost=0.00..1.13 rows=13 width=8) (actual time=0.033..0.034 rows=13.00 loops=1)
+                                 Buffers: shared read=1
+                     ->  Hash  (cost=1.16..1.16 rows=3 width=33) (actual time=0.092..0.092 rows=3.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared read=1
+                           ->  Seq Scan on stage s  (cost=0.00..1.16 rows=3 width=33) (actual time=0.076..0.079 rows=3.00 loops=1)
+                                 Filter: (project_id = 1)
+                                 Rows Removed by Filter: 10
+                                 Buffers: shared read=1
+ Planning:
+   Buffers: shared hit=152 read=71
+ Planning Time: 16.823 ms
+ Execution Time: 0.566 ms
+(36 rows)
+
+
+Остатки объекта
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=4.01..4.33 rows=7 width=90) (actual time=0.425..0.435 rows=3.00 loops=1)
+   Group Key: m.material_sku, d.name, d.unit
+   Buffers: shared hit=4 read=2 dirtied=1
+   ->  Sort  (cost=4.01..4.03 rows=7 width=53) (actual time=0.381..0.384 rows=7.00 loops=1)
+         Sort Key: m.material_sku COLLATE "C", d.name, d.unit
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=4 read=2 dirtied=1
+         ->  Hash Join  (cost=2.68..3.91 rows=7 width=53) (actual time=0.313..0.327 rows=7.00 loops=1)
+               Hash Cond: ((m.material_sku)::text = (d.sku)::text)
+               Buffers: shared hit=1 read=2 dirtied=1
+               ->  Hash Right Join  (cost=1.41..2.61 rows=7 width=36) (actual time=0.145..0.156 rows=7.00 loops=1)
+                     Hash Cond: (a.write_off_id = m.id)
+                     Buffers: shared hit=1 read=1
+                     ->  Seq Scan on actual_cost a  (cost=0.00..1.16 rows=16 width=12) (actual time=0.090..0.091 rows=16.00 loops=1)
+                           Buffers: shared read=1
+                     ->  Hash  (cost=1.32..1.32 rows=7 width=40) (actual time=0.031..0.031 rows=7.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on material_movement m  (cost=0.00..1.32 rows=7 width=40) (actual time=0.020..0.023 rows=7.00 loops=1)
+                                 Filter: (project_id = 1)
+                                 Rows Removed by Filter: 19
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=1.12..1.12 rows=12 width=22) (actual time=0.153..0.154 rows=12.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared read=1 dirtied=1
+                     ->  Seq Scan on material d  (cost=0.00..1.12 rows=12 width=22) (actual time=0.122..0.125 rows=12.00 loops=1)
+                           Buffers: shared read=1 dirtied=1
+ Planning:
+   Buffers: shared hit=310 read=89 dirtied=1
+ Planning Time: 18.681 ms
+ Execution Time: 0.669 ms
+(31 rows)
+
+
+Первая страница актов
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2.39..2.39 rows=3 width=102) (actual time=0.128..0.129 rows=3.00 loops=1)
+   Buffers: shared hit=8
+   ->  Sort  (cost=2.39..2.39 rows=3 width=102) (actual time=0.123..0.124 rows=3.00 loops=1)
+         Sort Key: a.act_on DESC, a.act_no DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=8
+         ->  Hash Join  (cost=1.20..2.36 rows=3 width=102) (actual time=0.058..0.062 rows=3.00 loops=1)
+               Hash Cond: (a.stage_id = s.id)
+               Buffers: shared hit=2
+               ->  Seq Scan on work_act a  (cost=0.00..1.12 rows=12 width=73) (actual time=0.023..0.024 rows=12.00 loops=1)
+                     Buffers: shared hit=1
+               ->  Hash  (cost=1.16..1.16 rows=3 width=33) (actual time=0.016..0.017 rows=3.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on stage s  (cost=0.00..1.16 rows=3 width=33) (actual time=0.007..0.009 rows=3.00 loops=1)
+                           Filter: (project_id = 1)
+                           Rows Removed by Filter: 10
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=163 read=47
+ Planning Time: 13.981 ms
+ Execution Time: 0.300 ms
+(22 rows)
+
+
+Проведение списания (с откатом)
+BEGIN
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Result  (cost=0.00..0.26 rows=1 width=8) (actual time=62.136..62.137 rows=1.00 loops=1)
+   Buffers: shared hit=870 read=325 dirtied=16 written=8
+ Planning Time: 0.159 ms
+ Execution Time: 62.158 ms
+(4 rows)
+
+ROLLBACK

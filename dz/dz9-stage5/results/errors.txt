@@ -1,0 +1,87 @@
+T01
+ERROR:  duplicate key value violates unique constraint "pk_material"
+DETAIL:  Key (sku)=(CEM) already exists.
+T02
+ERROR:  insert or update on table "stage" violates foreign key constraint "fk_stage_project"
+DETAIL:  Key (project_id)=(-1) is not present in table "project".
+T03
+ERROR:  duplicate key value violates unique constraint "uq_app_user_login"
+DETAIL:  Key (login)=(manager_anna) already exists.
+T04
+ERROR:  duplicate key value violates unique constraint "u1_actual_write_off"
+DETAIL:  Key (write_off_id)=(15) already exists.
+T05
+ERROR:  new row for relation "stage" violates check constraint "ck_stage_dates"
+DETAIL:  Failing row contains (17, 1, Неверный срок, 2026-03-02, 2026-03-01).
+T06
+ERROR:  new row for relation "crew_assignment" violates check constraint "ck_assignment_dates"
+DETAIL:  Failing row contains (15, 1, 1, 2026-03-02, 2026-03-01).
+T07
+ERROR:  new row for relation "app_user" violates check constraint "ck_user_login"
+DETAIL:  Failing row contains (18,  , Неверный логин, manager, null).
+T08
+ERROR:  new row for relation "app_user" violates check constraint "ck_user_role"
+DETAIL:  Failing row contains (19, invalid, Неверная роль, viewer, null).
+T09
+ERROR:  new row for relation "app_user" violates check constraint "ck_user_crew"
+DETAIL:  Failing row contains (20, no_crew, Нет бригады, foreman, null).
+T10
+ERROR:  new row for relation "material_movement" violates check constraint "ck_movement_kind"
+DETAIL:  Failing row contains (36, 1, CEM, возврат, 2026-03-01, 1.000, null, null, null).
+T11
+ERROR:  new row for relation "material_movement" violates check constraint "ck_movement_quantity"
+DETAIL:  Failing row contains (37, 1, CEM, приход, 2026-03-01, 0.000, 1, null, 100.0000).
+T12
+ERROR:  new row for relation "material_movement" violates check constraint "ck_movement_details"
+DETAIL:  Failing row contains (38, 1, CEM, приход, 2026-03-01, 1.000, 1, null, null).
+T13
+ERROR:  new row for relation "material_movement" violates check constraint "ck_movement_details"
+DETAIL:  Failing row contains (39, 1, CEM, списание, 2026-03-01, 1.000, null, null, null).
+T14
+ERROR:  new row for relation "estimate_item" violates check constraint "ck_estimate_amount"
+DETAIL:  Failing row contains (15, 1, Ошибка, -1.00).
+T15
+ERROR:  new row for relation "actual_cost" violates check constraint "ck_actual_amount"
+DETAIL:  Failing row contains (24, 1, Ошибка, 2026-03-01, -1.00, ТЕСТ, null).
+T16
+ERROR:  new row for relation "work_act" violates check constraint "ck_act_status"
+DETAIL:  Failing row contains (ТЕСТ, 1, 2026-03-01, архив, Ошибка, 0.00).
+T17
+ERROR:  new row for relation "work_act" violates check constraint "ck_act_amount"
+DETAIL:  Failing row contains (ТЕСТ, 1, 2026-03-01, черновик, Ошибка, NaN).
+T18
+ERROR:  Назначение выходит за сроки этапа
+CONTEXT:  PL/pgSQL function erp.check_assignment_bounds() line 12 at RAISE
+T19
+ERROR:  Новые даты этапа выходят за границы существующих назначений
+CONTEXT:  PL/pgSQL function erp.check_stage_bounds() line 10 at RAISE
+T20
+ERROR:  Акт создаётся черновиком
+CONTEXT:  PL/pgSQL function erp.check_act_transition() line 4 at RAISE
+T21
+ERROR:  Утверждённый акт нельзя вернуть в черновик
+CONTEXT:  PL/pgSQL function erp.check_act_transition() line 8 at RAISE
+T22
+ERROR:  Недостаточный остаток: доступно 15.000, запрошено 16
+CONTEXT:  PL/pgSQL function erp.post_movement(integer,text,text,date,numeric,integer,integer,numeric,text) line 43 at RAISE
+T23
+ERROR:  insert or update on table "material_movement" violates foreign key constraint "fk_movement_stage"
+DETAIL:  Key (stage_id, project_id)=(4, 1) is not present in table "stage".
+CONTEXT:  SQL statement "INSERT INTO erp.material_movement
+        (project_id, material_sku, kind, moved_on, quantity, supplier_id, stage_id, unit_price)
+    VALUES (p_project_id, p_material_sku, p_kind, p_moved_on, p_quantity,
+            p_supplier_id, p_stage_id, p_unit_price)
+    RETURNING id"
+PL/pgSQL function erp.post_movement(integer,text,text,date,numeric,integer,integer,numeric,text) line 57 at SQL statement
+T24
+ERROR:  insert or update on table "actual_cost" violates foreign key constraint "fk_actual_write_off"
+DETAIL:  Key (write_off_id, stage_id)=(1, 1) is not present in table "material_movement".
+T25
+ERROR:  duplicate key value violates unique constraint "pk_project_access"
+DETAIL:  Key (user_id, project_id)=(1, 1) already exists.
+T26
+ERROR:  insert or update on table "project_access" violates foreign key constraint "fk_access_user"
+DETAIL:  Key (user_id)=(-1) is not present in table "app_user".
+T27
+ERROR:  null value in column "address" of relation "project" violates not-null constraint
+DETAIL:  Failing row contains (14, ТЕСТ, null).

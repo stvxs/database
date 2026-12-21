@@ -1,0 +1,25 @@
+Подключение А: списание 10 кг и задержка перед COMMIT.
+BEGIN
+ post_movement 
+---------------
+            42
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+
+Подключение Б: списание 10 кг. До COMMIT первого подключения в pg_stat_activity зафиксировано ожидание advisory.
+ERROR:  23514: Недостаточный остаток: доступно 5.000, запрошено 10
+CONTEXT:  PL/pgSQL function erp.post_movement(integer,text,text,date,numeric,integer,integer,numeric,text) line 43 at RAISE
+CONSTRAINT NAME:  stock_sufficient
+LOCATION:  exec_stmt_raise, pl_exec.c:3979
+
+Состояние после завершения обоих подключений:
+ quantity | stock_value | new_cost_count | new_cost_amount 
+----------+-------------+----------------+-----------------
+    5.000 |      550.00 |              1 |         1100.00
+(1 row)

@@ -1,0 +1,122 @@
+-- Q1. Карточка объекта 1: план, факт и отклонение каждого этапа, в том числе пустого.
+SELECT stage_id, name, plan, fact, variance
+FROM erp.stage_budget WHERE project_id = 1 ORDER BY stage_id;
+ stage_id |   name    |  plan  |  fact  | variance 
+----------+-----------+--------+--------+----------
+        1 | Фундамент | 600.00 | 550.00 |   -50.00
+        2 | Стены     | 350.00 | 225.00 |  -125.00
+        3 | Отделка   |   0.00 |   0.00 |     0.00
+(3 rows)
+
+-- Q2. Топ-5 объектов по превышению плана. Объекты без этапов тоже имеют итог в представлении.
+SELECT project_id, name, plan, fact, variance
+FROM erp.project_budget WHERE variance > 0
+ORDER BY variance DESC, project_id LIMIT 5;
+ project_id |       name        |  plan   |  fact   | variance 
+------------+-------------------+---------+---------+----------
+          3 | Склад             | 1300.00 | 1500.00 |   200.00
+          9 | Торговый павильон |  210.00 |  250.00 |    40.00
+(2 rows)
+
+-- Q3. Остатки объекта 1. Полностью израсходованные позиции показываются с нулём.
+SELECT material_sku, name, unit, quantity, stock_value
+FROM erp.material_stock WHERE project_id = 1 ORDER BY material_sku;
+ material_sku |   name   | unit | quantity | stock_value 
+--------------+----------+------+----------+-------------
+ BRICK        | Кирпич   | шт   |    5.000 |       75.00
+ CEM          | Цемент   | кг   |   15.000 |     1650.00
+ SEAL         | Герметик | л    |    0.000 |        0.00
+(3 rows)
+
+-- Q4. Реестр актов объекта 1, первая страница. Номер обеспечивает стабильный порядок при равной дате.
+SELECT act_no, act_on, stage_name, status, amount, description
+FROM erp.project_acts WHERE project_id = 1
+ORDER BY act_on DESC, act_no DESC LIMIT 20;
+ act_no  |   act_on   | stage_name |  status   | amount |      description      
+---------+------------+------------+-----------+--------+-----------------------
+ АКТ-003 | 2026-04-20 | Стены      | черновик  | 250.00 | Кладка стен
+ АКТ-001 | 2026-03-28 | Фундамент  | утверждён | 800.00 | Устройство фундамента
+ АКТ-002 | 2026-03-25 | Фундамент  | черновик  | 160.00 | Подготовка опалубки
+(3 rows)
+
+-- Q5. Назначенные бригады на этапах объекта 1. Повторные назначения показаны отдельно.
+SELECT s.name AS stage, c.name AS crew, a.starts_on, a.ends_on
+FROM erp.stage AS s
+JOIN erp.crew_assignment AS a ON a.stage_id = s.id
+JOIN erp.crew AS c ON c.id = a.crew_id
+WHERE s.project_id = 1 ORDER BY s.id, a.starts_on, a.id;
+   stage   |    crew     | starts_on  |  ends_on   
+-----------+-------------+------------+------------
+ Фундамент | Монолит     | 2026-03-01 | 2026-03-10
+ Фундамент | Монолит     | 2026-03-15 | 2026-03-31
+ Стены     | Каменщики   | 2026-04-01 | NULL
+ Отделка   | Отделочники | 2026-05-01 | NULL
+(4 rows)
+
+-- Q6. Статистика этапов с двумя и более затратами. AVG рассчитывается по записям факта.
+SELECT s.id, s.name, count(*) AS cost_count, sum(c.amount) AS total,
+       round(avg(c.amount), 2) AS average_cost
+FROM erp.stage AS s
+JOIN erp.actual_cost AS c ON c.stage_id = s.id
+GROUP BY s.id, s.name HAVING count(*) >= 2
+ORDER BY total DESC, s.id;
+ id |      name       | cost_count |  total  | average_cost 
+----+-----------------+------------+---------+--------------
+  5 | Каркас          |          2 | 1500.00 |       750.00
+  4 | Земляные работы |          4 |  376.00 |        94.00
+  2 | Стены           |          3 |  225.00 |        75.00
+(3 rows)
+
+-- Q7. Сопоставление плана и факта по статьям этапа 2. UNION включает статьи из любого источника.
+WITH totals AS (
+    SELECT cost_item, planned_amount AS plan, 0.00 AS fact
+    FROM erp.estimate_item WHERE stage_id = 2
+    UNION ALL
+    SELECT cost_item, 0.00, amount
+    FROM erp.actual_cost WHERE stage_id = 2
+), comparison AS (
+    SELECT cost_item, sum(plan) AS plan, sum(fact) AS fact FROM totals GROUP BY cost_item
+)
+SELECT cost_item, plan, fact, fact - plan AS variance,
+       CASE WHEN fact > plan THEN 'перерасход'
+            WHEN fact = plan THEN 'по плану' ELSE 'ниже плана' END AS assessment
+FROM comparison ORDER BY cost_item;
+  cost_item   |  plan  |  fact  | variance | assessment 
+--------------+--------+--------+----------+------------
+ Материалы    | 200.00 |  75.00 |  -125.00 | ниже плана
+ Оплата работ | 150.00 | 150.00 |     0.00 | по плану
+(2 rows)
+
+-- Q8. Проверка области доступа бригадира. Два назначения бригады не размножают этап.
+SELECT u.login, s.project_id, s.id AS stage_id, s.name
+FROM erp.app_user AS u
+JOIN erp.project_access AS pa ON pa.user_id = u.id
+JOIN erp.stage AS s ON s.project_id = pa.project_id
+WHERE u.login = 'foreman_ivan' AND u.role_code = 'foreman'
+  AND EXISTS (
+      SELECT 1 FROM erp.crew_assignment AS a
+      WHERE a.stage_id = s.id AND a.crew_id = u.crew_id
+  )
+ORDER BY s.project_id, s.id;
+    login     | project_id | stage_id |   name    
+--------------+------------+----------+-----------
+ foreman_ivan |          1 |        1 | Фундамент
+(1 row)
+
+-- Q9. Поиск пользователей без закреплённых объектов.
+SELECT u.login, u.role_code FROM erp.app_user AS u
+WHERE NOT EXISTS (SELECT 1 FROM erp.project_access AS pa WHERE pa.user_id = u.id)
+ORDER BY u.login;
+     login     | role_code 
+---------------+-----------
+ manager_lidia | manager
+(1 row)
+
+-- Q10. Список списаний без связанной затраты. Для целостной базы выборка пуста.
+SELECT m.id, m.project_id, m.material_sku
+FROM erp.material_movement AS m
+LEFT JOIN erp.actual_cost AS c ON c.write_off_id = m.id
+WHERE m.kind = 'списание' AND c.id IS NULL ORDER BY m.id;
+ id | project_id | material_sku 
+----+------------+--------------
+(0 rows)

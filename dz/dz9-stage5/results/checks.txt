@@ -1,0 +1,37 @@
+BEGIN
+CREATE FUNCTION
+04_checks.sql:147: NOTICE:  T01 | 23505 | pk_material | duplicate key value violates unique constraint "pk_material"
+04_checks.sql:147: NOTICE:  T02 | 23503 | fk_stage_project | insert or update on table "stage" violates foreign key constraint "fk_stage_project"
+04_checks.sql:147: NOTICE:  T03 | 23505 | uq_app_user_login | duplicate key value violates unique constraint "uq_app_user_login"
+04_checks.sql:147: NOTICE:  T04 | 23505 | u1_actual_write_off | duplicate key value violates unique constraint "u1_actual_write_off"
+04_checks.sql:147: NOTICE:  T05 | 23514 | ck_stage_dates | new row for relation "stage" violates check constraint "ck_stage_dates"
+04_checks.sql:147: NOTICE:  T06 | 23514 | ck_assignment_dates | new row for relation "crew_assignment" violates check constraint "ck_assignment_dates"
+04_checks.sql:147: NOTICE:  T07 | 23514 | ck_user_login | new row for relation "app_user" violates check constraint "ck_user_login"
+04_checks.sql:147: NOTICE:  T08 | 23514 | ck_user_role | new row for relation "app_user" violates check constraint "ck_user_role"
+04_checks.sql:147: NOTICE:  T09 | 23514 | ck_user_crew | new row for relation "app_user" violates check constraint "ck_user_crew"
+04_checks.sql:147: NOTICE:  T10 | 23514 | ck_movement_kind | new row for relation "material_movement" violates check constraint "ck_movement_kind"
+04_checks.sql:147: NOTICE:  T11 | 23514 | ck_movement_quantity | new row for relation "material_movement" violates check constraint "ck_movement_quantity"
+04_checks.sql:147: NOTICE:  T12 | 23514 | ck_movement_details | new row for relation "material_movement" violates check constraint "ck_movement_details"
+04_checks.sql:147: NOTICE:  T13 | 23514 | ck_movement_details | new row for relation "material_movement" violates check constraint "ck_movement_details"
+04_checks.sql:147: NOTICE:  T14 | 23514 | ck_estimate_amount | new row for relation "estimate_item" violates check constraint "ck_estimate_amount"
+04_checks.sql:147: NOTICE:  T15 | 23514 | ck_actual_amount | new row for relation "actual_cost" violates check constraint "ck_actual_amount"
+04_checks.sql:147: NOTICE:  T16 | 23514 | ck_act_status | new row for relation "work_act" violates check constraint "ck_act_status"
+04_checks.sql:147: NOTICE:  T17 | 23514 | ck_act_amount | new row for relation "work_act" violates check constraint "ck_act_amount"
+04_checks.sql:147: NOTICE:  T18 | 23514 | tr_assignment_bounds | Назначение выходит за сроки этапа
+04_checks.sql:147: NOTICE:  T19 до UPDATE: (1,2026-03-01,2026-03-31)
+04_checks.sql:147: NOTICE:  T19 | 23514 | tr_stage_bounds | Новые даты этапа выходят за границы существующих назначений
+04_checks.sql:147: NOTICE:  T20 | 23514 | tr_act_transition | Акт создаётся черновиком
+04_checks.sql:147: NOTICE:  T21 до UPDATE: (АКТ-001,утверждён)
+04_checks.sql:147: NOTICE:  T21 | 23514 | tr_act_transition | Утверждённый акт нельзя вернуть в черновик
+04_checks.sql:147: NOTICE:  T22 | 23514 | stock_sufficient | Недостаточный остаток: доступно 15.000, запрошено 16
+04_checks.sql:147: NOTICE:  T23 | 23503 | fk_movement_stage | insert or update on table "material_movement" violates foreign key constraint "fk_movement_stage"
+04_checks.sql:147: NOTICE:  T24 | 23503 | fk_actual_write_off | insert or update on table "actual_cost" violates foreign key constraint "fk_actual_write_off"
+04_checks.sql:147: NOTICE:  T25 | 23505 | pk_project_access | duplicate key value violates unique constraint "pk_project_access"
+04_checks.sql:147: NOTICE:  T26 | 23503 | fk_access_user | insert or update on table "project_access" violates foreign key constraint "fk_access_user"
+04_checks.sql:147: NOTICE:  T27 | 23502 | address | null value in column "address" of relation "project" violates not-null constraint
+DO
+04_checks.sql:202: NOTICE:  P01 | Сметы, суммы списаний, нулевые остатки и утверждённый акт совпали
+04_checks.sql:202: NOTICE:  P02 | Полное списание сняло 15 кг и 1650, создана одна связанная затрата
+04_checks.sql:202: NOTICE:  P03 | Половина копейки округлена до 0,01, остаток стоимости закрыт
+DO
+ROLLBACK
