@@ -62,6 +62,27 @@ psql -X -h localhost -U postgres -d erp_training -v ON_ERROR_STOP=1 -q -o acts.c
 
 Каталог использует фильтры, сортировку, `LIMIT`, `INNER JOIN`, `LEFT JOIN`, `GROUP BY` с `HAVING`, `COUNT`, `SUM`, `AVG`, `CTE`, `CASE`, `UNION ALL` и `EXISTS` / `NOT EXISTS`. [Полный вывод всех запросов](results/queries.txt)
 
+### Выполнение запросов в pgAdmin 4
+
+SQL-запросы и результаты из Query Tool для объекта «Жилой дом».
+
+![Карточка объекта в pgAdmin](screens/project-overview.png)
+
+*Карточка объекта. Запрос объединяет смету объекта, затраты по этапам, остатки и акты через UNION ALL.*
+
+![План и факт по этапам в pgAdmin](screens/stage-budget.png)
+
+*Смета по этапам. По фундаменту план — 600, факт — 550, отклонение — −50.*
+
+![Остатки материалов в pgAdmin](screens/material-stock.png)
+
+*Остатки материалов. На объекте осталось 15 кг цемента стоимостью 1 650.*
+
+![Реестр актов в pgAdmin](screens/project-acts.png)
+
+*Реестр актов. Акт АКТ-001 на 800 утверждён, два других акта в черновиках.*
+
+
 ## 4. Проверка ограничений
 
 | Тест | Проверочная операция | Ожидаемый и полученный итог |
